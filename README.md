@@ -1,6 +1,6 @@
 #Mini Blog app
 
-Es una API REST para adminitrar autores, publicaciones y comentarios. Forma parte de un proyecto integrador del módulo 2 de Henry.
+Es una API REST para administrar autores, publicaciones y comentarios. Forma parte de un proyecto integrador del módulo 2 de Henry.
 
 ## indice 
 - [Tecnología usadas](#tecnologías-usadas)
