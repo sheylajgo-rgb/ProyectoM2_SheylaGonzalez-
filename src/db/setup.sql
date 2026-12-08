@@ -33,5 +33,3 @@ CREATE TABLE public.comments(
 CREATE INDEX idx_posts_author_id ON public.posts (author_id);
 CREATE INDEX idx_comments_post_id ON public.comments (post_id);
 CREATE INDEX idx_comments_author_id ON public.comments (author_id);
-
-

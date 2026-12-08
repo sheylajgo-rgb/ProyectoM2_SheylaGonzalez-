@@ -1,0 +1,726 @@
+openapi: 3.1.1
+info: 
+  title: Mini Blog API 
+  version: 1.0.0
+  description: API REST para gestionar autores y posts en un blog. 
+  contact: 
+    name: Sheyla González 
+    email: sheylajgo@gmail.com 
+
+servers:     
+  - url: http://localhost:3000
+    description: Desarrollo local
+ 
+paths:
+  /health:
+     get:
+      summary: Comprobar el estado de la API
+      description: Indica que el servidor está respondiendo y devuelve su tiempo de actividad.
+      tags:
+        - Estado
+      responses:
+        '200':
+          description: El servidor está respondiendo
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                  uptime:
+                    type: number
+                    description: Tiempo de actividad del servidor en segundos
+              example:
+                status: ok
+                uptime: 42.5
+
+  /authors:
+    get:
+      summary: Listar autores
+      description: Devuelve la lista completa de autores
+      tags: 
+        - Autores
+      responses:
+        '200':
+          description: Lista de autores obtenida correctamente  
+          content: 
+            application/json:
+             schema:
+                type: array
+                items: 
+                  $ref: '#/components/schemas/Author'
+
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Autor no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'          
+
+        '500': 
+          description: Error del servidor 
+          content: 
+            application/json:
+             schema:
+                $ref: '#/components/schemas/Error'
+
+    post: 
+      summary: crear un nuevo autor 
+      tags: 
+        - Autores
+      requestBody: 
+        required: true  
+        content:
+          application/json:
+            schema: 
+                type: object 
+                required:
+                  - name
+                  - email
+                properties:  
+                  name: 
+                    type: string
+                    description: Nombe completo de autor 
+                  email:
+                    type: string
+                    format: email
+                    description: Email del autor 
+                  bio: 
+                    type: string
+                    description: biografia del autor
+
+      responses:
+        '201':
+          description: Autor creado correctamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          description: Datos inválidos o correo duplicado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'              
+
+
+  /authors/{id}:
+    get:
+      summary: Buscar un autor por ID
+      tags:
+        - Autores
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del autor
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      
+      responses:
+        '200':
+          description: Autor encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Autor no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  
+    put:
+      summary: actualizar un autor 
+      description: actualiza los datos del autor indicado por su ID
+      tags: 
+        - Autores
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del autor
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+              properties:
+                name:
+                  type: string
+                  description: Nombre completo del autor
+                email:
+                  type: string
+                  format: email
+                  description: Correo del autor
+                bio:
+                  type: [string, "null"]
+                  description: Biografía del autor
+                edad:
+                  type: [integer, "null"]
+                  minimum: 18
+                  maximum: 100
+                  description: Edad del autor en años
+      responses:
+        '200':
+          description: Autor actualizado correctamente  
+          content: 
+            application/json:
+             schema:
+                $ref: '#/components/schemas/Author'
+
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Autor no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'          
+
+        '500': 
+          description: Error del servidor 
+          content: 
+            application/json:
+             schema:
+                $ref: '#/components/schemas/Error'                
+
+    delete:
+      summary: Eliminar un autor
+      description: Elimina el autor y sus publicaciones y comentarios asociados en cascada.
+      tags:
+        - Autores
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID del autor
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      responses:
+        '204':
+          description: Autor eliminado correctamente
+        '400':
+          description: ID inválido o eliminación rechazada por una restricción de la base de datos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Autor no encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  
+  /posts:
+    get:
+      summary: Listar publicaciones
+      description: Devuelve todas las publicaciones con el nombre de su autor.
+      tags:
+        - Publicaciones
+      responses:
+        '200':
+          description: Lista de publicaciones obtenida correctamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    author_id:
+                      type: integer
+                    title:
+                      type: string
+                    content:
+                      type: string
+                    published:
+                      type: boolean
+                    created_at:
+                      type: string
+                      format: date-time
+                    author_name:
+                      type: string
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+        summary: Crear una publicación
+        tags:
+          - Publicaciones
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - author_id
+                  - title
+                  - content
+                properties:
+                  author_id:
+                    type: integer
+                    minimum: 1
+                    maximum: 2147483647
+                  title:
+                    type: string
+                    minLength: 1
+                    maxLength: 255
+                  content:
+                    type: string
+                    minLength: 1
+                  published:
+                    type: boolean
+                    default: false
+              example:
+                author_id: 1
+                title: Mi primera publicación
+                content: Hola, estoy probando mi Mini Blog.
+        responses:
+          '201':
+            description: Publicación creada correctamente
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    author_id:
+                      type: integer
+                    title:
+                      type: string
+                    content:
+                      type: string
+                    published:
+                      type: boolean
+                    created_at:
+                      type: string
+                      format: date-time
+          '400':
+            description: ID del autor inválido, título o contenido vacío, o published inválido
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
+          '404':
+            description: Autor no encontrado
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'
+          '500':
+            description: Error del servidor
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Error'                          
+    
+
+  /posts/{id}:
+    get:
+      summary: Buscar una publicación por ID
+      tags:
+        - Publicaciones
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la publicación
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      responses:
+        '200':
+          description: Publicación encontrada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  author_id:
+                    type: integer
+                  title:
+                    type: string
+                  content:
+                    type: string
+                  published:
+                    type: boolean
+                  created_at:
+                    type: string
+                    format: date-time
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Publicación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'   
+
+    
+    put:
+      summary: Actualizar una publicación 
+      tags:
+        - Publicaciones
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la publicación
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+                - published
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                content:
+                  type: string
+                  minLength: 1
+                published:
+                  type: boolean
+            example:
+              title: Publicación actualizada
+              content: Este es el contenido actualizado.
+              published: true
+
+    delete:
+      summary: Eliminar una publicación
+      description: Elimina la publicación y sus comentarios en cascada.
+      tags:
+        - Publicaciones
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID de la publicación
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      responses:
+        '204':
+          description: Publicación eliminada correctamente
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Publicación no encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/author/{authorId}:
+    get:
+      summary: Listar publicaciones por autor
+      description: Devuelve las publicaciones del autor con su nombre y biografía.
+      tags:
+        - Publicaciones
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          description: ID del autor
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      responses:
+        '200':
+          description: Lista de publicaciones. Devuelve una lista vacía si el ID válido no tiene publicaciones asociadas.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    author_id:
+                      type: integer
+                    title:
+                      type: string
+                    content:
+                      type: string
+                    published:
+                      type: boolean
+                    created_at:
+                      type: string
+                      format: date-time
+                    author_name:
+                      type: string
+                    author_bio:
+                      type: [string, "null"]
+        '400':
+          description: El ID del autor no es válido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /posts/{postId}/comments:
+    get:
+      summary: Listar comentarios de una publicación
+      tags:
+        - Comentarios
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: ID de la publicación
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      responses:
+        '200':
+          description: Lista de comentarios. Devuelve una lista vacía si la publicación no existe o no tiene comentarios.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    post_id:
+                      type: integer
+                    author_id:
+                      type: integer
+                    content:
+                      type: string
+                    created_at:
+                      type: string
+                      format: date-time
+        '400':
+          description: ID de la publicación inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      summary: Crear un comentario
+      tags:
+        - Comentarios
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: ID de la publicación
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2147483647
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - author_id
+                - content
+              properties:
+                author_id:
+                  type: integer
+                  minimum: 1
+                  maximum: 2147483647
+                content:
+                  type: string
+                  minLength: 1
+                  pattern: '\S'
+            example:
+              author_id: 1
+              content: Mi primer comentario de prueba
+      responses:
+        '201':
+          description: Comentario creado correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                  post_id:
+                    type: integer
+                  author_id:
+                    type: integer
+                  content:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+        '400':
+          description: ID inválido o contenido vacío
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: La publicación o el autor no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'            
+
+components:
+  schemas:
+    Author: 
+      type: object 
+      properties: 
+        id: 
+          type: integer 
+          description: ID unico de autor
+        name: 
+          type: string
+          description: Nombe completo de autor 
+        email:
+          type: string
+          format: email
+          description: Email del autor   
+        bio: 
+          type: string
+          description: biografia del autor 
+        edad: 
+          type: [integer, "null"]
+          description: Edad del autor en años  
+          Minimum: 18
+          Maximum: 100
+        created_at: 
+          type: string
+          format: date-time
+          description: fecha de creación   
+          
+    Error:
+      type: object
+      properties:
+        message:
+            type: string
+            description: Mensaje de error
+

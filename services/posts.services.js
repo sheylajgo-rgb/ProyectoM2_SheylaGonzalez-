@@ -10,6 +10,20 @@ export async function listarPublicaciones() {
         return rows;
 };
 
+export async function listarPublicacionesPorAutor(authorId) {
+  const { rows } = await pool.query(
+    `SELECT p.id, p.author_id, p.title, p.content, p.published, p.created_at,
+            u.name AS author_name, u.bio AS author_bio
+     FROM public.posts AS p
+     JOIN public.users AS u ON p.author_id = u.id
+     WHERE p.author_id = $1
+     ORDER BY p.id`,
+    [authorId]
+  );
+
+  return rows;
+};
+
 export async function buscarPublicaciónPorId(id) {
   const { rows } = await pool.query(
     `SELECT id, author_id, title, content, published, created_at

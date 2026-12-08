@@ -1,5 +1,6 @@
 import pool from '../db/config.js';
 import { listarPublicaciones,
+        listarPublicacionesPorAutor, 
         buscarPublicaciónPorId,
         crearPublicación,
         actualizarPublicación,
@@ -14,6 +15,22 @@ export const getAllPosts = async (req, res) => {
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
+};
+
+export async function getPostsByAuthor(req, res, next) {
+  const { authorId } = req.params;
+  const id = Number(authorId);
+
+  if (!/^\d+$/.test(authorId) || id < 1 || id > 2147483647) {
+    return res.status(400).json({ message: "El ID del autor no es válido" });
+  }
+
+  try {
+    const publicaciones = await listarPublicacionesPorAutor(id);
+    return res.status(200).json(publicaciones);
+  } catch (error) {
+    return next(error);
+  }
 };
 
 export async function getPostById(req, res, next) {
