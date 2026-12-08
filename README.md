@@ -65,8 +65,8 @@ Es una API REST para administrar autores, publicaciones y comentarios. Forma par
 5. El controlador envía la respuesta en formato JSON con el código HTTP correspondiente 
     si ocurre un error inesperado, lo derive al Middleware de errores 
  ### Ejemplo con comentarios 
-    - `POST/ posts/1/commets` recibe el ID del autor y el texto del comentario. Si se guarda correctamente, la API develve `201 Created`
-    - `GET/posts/1/commets` devuelve los cometarios de esa publicación con `200, OK`
+    - `POST/ posts/1/comments` recibe el ID del autor y el texto del comentario. Si se guarda correctamente, la API develve `201 Created`
+    - `GET/posts/1/comments` devuelve los cometarios de esa publicación con `200, OK`
     - `DELETE/posts/1/` elimina la publicación y PostgresSQL sus cometarios en cascada
 
 
