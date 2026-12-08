@@ -1,6 +1,9 @@
-#Mini Blog app
+# Mini Blog app
 
 Es una API REST para administrar autores, publicaciones y comentarios. Forma parte de un proyecto integrador del módulo 2 de Henry.
+
+## Api desplegada
+**API desplegada:** [Ver y probar Mini Blog en Swagger](https://miniblog-app-production.up.railway.app) 
 
 ## indice 
 - [Tecnología usadas](#tecnologías-usadas)
