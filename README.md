@@ -104,6 +104,9 @@ npm test -- --run
 
 Pendiente de publicar en Railway.
 
+## Documentación de la API
+El funcionamiento de la API está documentada en [openapi.yaml](/openapi.yaml). Puedes abrirlo con Swagger viewer para explorar de forma visual las rutas, los datos que reciben y las respuestas que devuelven.
+
 ## Futuras mejoras 
 
 - Imcorporar autenticación para identificar a quien crea una publicación o un comentario
